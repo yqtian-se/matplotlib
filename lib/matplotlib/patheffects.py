@@ -441,6 +441,10 @@ class TickedStroke(AbstractPathEffect):
         # Transform before evaluation because to_polygons works at resolution
         # of one -- assuming it is working in pixel space.
         transpath = affine.transform_path(tpath)
+        # Split the path at non-finite points (as when drawing the line itself),
+        # otherwise the arc length below becomes nan.
+        if not np.isfinite(transpath.vertices).all():
+            transpath = transpath.cleaned(remove_nans=True)
 
         # Evaluate path to straight line segments that can be used to
         # construct line ticks.

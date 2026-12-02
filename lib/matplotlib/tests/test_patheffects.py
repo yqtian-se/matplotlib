@@ -231,3 +231,16 @@ def test_simple_line_shadow(fig_test, fig_ref):
             path_effects.SimpleLineShadow(offset=(0, 0), shadow_color='blue')])
 
     ax_ref.plot(x, y, linewidth=5, color='blue', alpha=0.3)
+
+
+@check_figures_equal()
+def test_tickedstroke_nan(fig_test, fig_ref):
+    # A nan splits the line in two; each part gets its own ticks.
+    pe = [path_effects.withTickedStroke(spacing=7, angle=135)]
+    ax_test = fig_test.add_subplot()
+    ax_test.plot([0, 1, 2, np.nan, 4, 5, 6], [0, 1, 0, np.nan, 0, 1, 0],
+                 path_effects=pe)
+    ax_ref = fig_ref.add_subplot()
+    ax_ref.plot([0, 1, 2], [0, 1, 0], path_effects=pe)
+    ax_ref.plot([4, 5, 6], [0, 1, 0], color="C0", path_effects=pe)
+    ax_ref.set_xlim(ax_test.get_xlim())
